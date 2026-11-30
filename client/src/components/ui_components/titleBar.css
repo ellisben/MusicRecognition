@@ -1,9 +1,31 @@
 #title-div {
-  background-color: darkcyan;
-  position: relative;
+  background: #f2f0ed;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 1%;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: var(--header-height);
-  padding-left: 1rem;
+  padding: 0 1.5rem;
+}
+
+#title-div h1 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+
+  font-family: "AlteHaasGroteskBold", sans-serif;
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+
+  background: #202020;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }

@@ -1,0 +1,129 @@
+.history-panel {
+  width: 100%;
+}
+
+/* -- Header ---------------------------------- */
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.history-title {
+  font-family: "Syne", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.history-refresh {
+  font-size: 12px;
+  padding: 5px 12px;
+}
+
+/* -- Scrollable list ---------------------------------- */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 400px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-2) transparent;
+}
+
+/* -- Individual row ---------------------------------- */
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  transition: background 0.15s, opacity 0.25s, transform 0.25s;
+}
+.history-row:hover { background: var(--surface-2); }
+
+/* Slide-out animation on delete */
+.history-row--removing {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+/* Album thumbnail */
+.history-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.history-thumb--placeholder {
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+/* Row metadata */
+.history-row-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-row-artist {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0 0 2px;
+}
+
+.history-row-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.5;
+  margin: 0;
+}
+
+/* Delete button */
+.history-delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.history-delete-btn:hover {
+  background: rgba(255, 107, 53, 0.15);
+  color: var(--warm);
+}
+
+/* -- loading messages ---------------------------------- */
+.history-loading,
+.history-empty,
+.history-error {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 20px 0;
+  margin: 0;
+}
+
+.history-error { color: var(--warm); }

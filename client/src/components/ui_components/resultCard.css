@@ -1,0 +1,129 @@
+.result-card {
+  animation: slideUp 0.3s ease both;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ------- Result content layout ------- */
+.result-inner {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.result-artwork {
+  width: 110px;
+  height: 110px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.result-artwork-placeholder {
+  width: 110px;
+  height: 110px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.result-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+
+.result-title {
+  font-family: "Syne", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result-artist {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: 0 0 3px;
+}
+
+.result-album {
+  font-size: 13px;
+  color: var(--text-muted);
+  opacity: 0.7;
+  margin: 0 0 2px;
+  font-style: italic;
+}
+
+.result-date {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.5;
+  margin: 0 0 12px;
+}
+
+/* ------- Streaming links ------- */
+.result-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.result-link {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.result-link:hover { opacity: 0.75; }
+
+.result-link--apple {
+  background: #fc3c44;
+  color: #fff;
+}
+
+.result-link--spotify {
+  background: #1db954;
+  color: #000;
+}
+
+/* ------- No match found layout ------- */
+.result-not-found {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.result-not-found-icon {
+  font-size: 1.4rem;
+  color: var(--warm);
+}
+
+.result-not-found p {
+  margin: 0;
+  font-size: 14px;
+}

@@ -1,28 +1,56 @@
-export async function weatherApi(placename) {
-  const url = `/weather?placename=${placename}`;
-  const response = await fetch(url);
-  const data = await response.json();
+// ----------------- API ROUTER -----------------
 
-  return data;
-}
+export async function recogniseFile(audioFile) {
+  const formData = new FormData();
+  formData.append("audio", audioFile);
 
-export async function addFavourite(placename) {
-  const url = "/addFavourite";
-  const response = await fetch(url, {
+  const response = await fetch("/recognise/file", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ placename }),
+    body: formData,
   });
 
-  const data = await response.json();
-
-  return data;
+  if (!response.ok) {
+    throw new Error(`Error on the server: ${response.status}`);
+  }
+  return response.json();
 }
 
-export async function getFavourites() {
-  const url = "/getFavourites";
-  const response = await fetch(url);
-  const data = await response.json();
+// ----------------- Recognise from URL -----------------
+export async function recogniseUrl(audioUrl) {
+  const response = await fetch("/recognise/url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: audioUrl }),
+  });
 
-  return data;
+  if (!response.ok) {
+    throw new Error(`Error on the server: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// ----------------- History API -----------------
+
+export async function getHistory() {
+  const response = await fetch("/history");
+
+  if (!response.ok) {
+    throw new Error(`Server error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// ----------------- Delete history record by ID -----------------
+export async function deleteHistory(id) {
+  const response = await fetch(`/history/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Server error: ${response.status}`);
+  }
+
+  return response.json();
 }

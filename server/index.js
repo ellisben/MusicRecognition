@@ -1,70 +1,128 @@
+// -------------------------- INDEX.JS --------------------------
+
 import express from "express";
+import multer from "multer";
+import axios from "axios";
+import FormData from "form-data";
+import cors from "cors";
 import dotenv from "dotenv";
-import Database from "better-sqlite3";
+import path from "path";
+import { fileURLToPath } from "url";
+import { initDb, saveRecognition, getHistory, deleteRecognition } from "./db.js";
 
-// server config
 dotenv.config();
-const app = express();
-const port = 3000;
-const apiKey = process.env.API_KEY;
 
-// insert JSON middleware
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+app.use(cors());
 app.use(express.json());
 
-// database config
-const db = new Database("favourites.db");
+// Serve the compiled Vite client from /dist when deployed
+app.use(express.static(path.join(__dirname, "../client/dist")));
 
-// create data table
-db.prepare(
-  ` CREATE TABLE IF NOT EXISTS favourites(
-    id INTEGER PRIMARY KEY AUTOINCREMENT, 
-    placename TEXT NOT NULL
-    )`,
-).run();
+// Initialise the SQLite database on startup
+initDb();
 
-// Resolve a place name to coordinates, then fetch weather for the top match.
-async function geocoding(placename) {
-  const url = `http://api.openweathermap.org/geo/1.0/direct?q=${placename}&limit=5&appid=${apiKey}`;
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    // OpenWeather geocoding returns a list of matches; use the first result.
-    const { name, lat, lon } = data[0];
-    const weather = await getWeatherData(lat, lon);
-    return { name, weather };
-  } catch {
-    // Ignore fetch/parse errors so failed lookups do not break the app.
+// ------------------- POST /recognise/file -------------------
+app.post("/recognise/file", upload.single("audio"), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "No audio file provided" });
   }
-}
 
-// Fetch One Call weather data and pass it to the forecast renderer.
-async function getWeatherData(lat, lon) {
-  const url = `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
-  const response = await fetch(url);
-  const data = await response.json();
-  return data;
-}
+  try {
+    const form = new FormData();
+    form.append("api_token", process.env.AUDD_API_KEY);
+    form.append("return", "apple_music,spotify");
+    form.append("file", req.file.buffer, {
+      filename: req.file.originalname,
+      contentType: req.file.mimetype,
+    });
 
-app.get("/weather", async (req, res) => {
-  console.log(req.query);
-  const { placename } = req.query;
-  const data = await geocoding(placename);
+    const response = await axios.post("https://api.audd.io/", form, {
+      headers: form.getHeaders(),
+    });
 
-  res.send(data);
+    const result = response.data;
+
+    // Persist a successful recognition to the history database
+    if (result.status === "success" && result.result) {
+      const song = result.result;
+      // Apple Music artwork URLs use a template – replace with a fixed 300×300 size
+      const albumCover =
+        song.apple_music?.artwork?.url?.replace("{w}x{h}bb", "300x300bb") ||
+        null;
+      saveRecognition(song.title, song.artist, albumCover);
+    }
+
+    res.json(result);
+  } catch (error) {
+    console.error("Recognition error (file):", error.message);
+    res.status(500).json({ error: "Failed to recognise audio file" });
+  }
 });
 
-app.post("/addFavourite", (req, res) => {
-  console.log("this is the favourites endpoint");
-  const { placename } = req.body;
-  db.prepare("INSERT INTO favourites (placename) VALUES (?)").run(placename);
-  res.json({ success: true, data: req.body });
+//------------------- POST /recognise/url ------------------
+app.post("/recognise/url", async (req, res) => {
+  const { url } = req.body;
+
+  if (!url) {
+    return res.status(400).json({ error: "No URL provided" });
+  }
+
+  try {
+    const form = new FormData();
+    form.append("api_token", process.env.AUDD_API_KEY);
+    form.append("return", "apple_music,spotify");
+    form.append("url", url);
+
+    const response = await axios.post("https://api.audd.io/", form, {
+      headers: form.getHeaders(),
+    });
+
+    const result = response.data;
+
+    // Persist a successful recognition to the history database
+    if (result.status === "success" && result.result) {
+      const song = result.result;
+      const albumCover =
+        song.apple_music?.artwork?.url?.replace("{w}x{h}bb", "300x300bb") ||
+        null;
+      saveRecognition(song.title, song.artist, albumCover);
+    }
+
+    res.json(result);
+  } catch (error) {
+    console.error("Recognition error (url):", error.message);
+    res.status(500).json({ error: "Failed to recognise audio URL" });
+  }
 });
 
-app.get("/getFavourites", (req, res) => {
-  const favourites = db.prepare("SELECT * FROM favourites").all();
-  res.json({ success: true, data: favourites });
+// -------------------- GET /history --------------------
+app.get("/history", (req, res) => {
+  try {
+    const records = getHistory();
+    res.json(records);
+  } catch (error) {
+    console.error("History fetch error:", error.message);
+    res.status(500).json({ error: "Failed to retrieve history" });
+  }
 });
 
-app.listen(port, () => {
-  console.log(`server is running on http://localhost:${port} `);
+// ---------------------- DELETE /history/:id ----------------------
+app.delete("/history/:id", (req, res) => {
+  try {
+    deleteRecognition(Number(req.params.id));
+    res.json({ success: true });
+  } catch (error) {
+    console.error("History delete error:", error.message);
+    res.status(500).json({ error: "Failed to delete history entry" });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Music Recognition Server running at http://localhost:${PORT}`);
 });
